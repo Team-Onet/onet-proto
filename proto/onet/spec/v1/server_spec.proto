@@ -16,6 +16,31 @@ message ServerSpec {
   int64 match_timeout_ms = 3;  // PvP 상대 대기 상한 → MATCH_NOT_FOUND
   EffectDelays effect_delays = 4;
   string version = 5;          // 묶음 버전 (번들러가 채움, 원본 json 에 쓰지 않음). client.pb 와 같은 값
+  repeated ShopTabSpec shop_tabs = 6;  // 목록 순서 = 탭 표시 순서
+  repeated ProductSpec products = 7;
+  repeated RewardBundleSpec reward_bundles = 8;
+}
+
+// 상점 탭 정의. 상품 → 탭 연결 = 라이브 전시 (로비 shop_listing)
+message ShopTabSpec {
+  int32 id = 1;
+  string tab_label = 2;  // snake_case 운영 식별자 = 클라 리소스 키. 한 번 정하면 변경 X
+}
+
+// 상품 = 가격 + 지급 구성 (보상 묶음 참조). 판매 여부 · 기간 · 순서 = 라이브 전시 (로비 shop_listing)
+message ProductSpec {
+  int32 id = 1;
+  string product_label = 2;                         // snake_case 운영 식별자 = 클라 리소스 키. 한 번 정하면 변경 X
+  bool deprecated = 3;                              // 판매 불가 (id 는 삭제하지 않음 = 원장 참조)
+  onet.common.v1.AssetAmount price = 4;
+  int64 original_price_amount = 5;                  // 할인 전 가격 (price 와 같은 자산). 0 = 할인 없음
+  int32 reward_bundle_id = 6;                       // 지급 구성 = reward_bundles id
+}
+
+// 보상 묶음 = 지급 자산 구성. 상품 등이 id 로 참조 (우편 등 지급 시점이 늦은 곳 = 발송 시 복사)
+message RewardBundleSpec {
+  int32 id = 1;
+  repeated onet.common.v1.AssetAmount rewards = 2;  // 같은 자산 1번만
 }
 
 // 모드별 한 판 규칙. 인원 · 팀 구성은 모드 정의 (코드)

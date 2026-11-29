@@ -46,4 +46,6 @@ enum ErrorCode {
   ERROR_CODE_INVALID_PROOF_OF_WORK = 30012;      // CreateGuest 작업 증명 실패 (nonce 만료 · 재사용 · 답 불일치). GetLoginNonce 부터 재시도
   ERROR_CODE_NICKNAME_UNAVAILABLE = 30013;       // 사용 중이거나 최근 반환돼 잠긴 닉네임 (대소문자 무시 비교). 다른 닉네임 입력
   ERROR_CODE_NICKNAME_CHANGE_COOLDOWN = 30014;   // 닉네임 변경 쿨다운 중. ErrorDetail.nickname_change_available_at_unix_ms = 변경 가능 시각
+  ERROR_CODE_INSUFFICIENT_ASSET = 30015;         // 가격 자산 보유량 부족. 구매 실패 (차감 · 지급 X)
+  ERROR_CODE_PRODUCT_UNAVAILABLE = 30016;        // 판매 중 아닌 상품 (기간 외 · 판매 중지 · 폐기). GetShop 재조회
 }

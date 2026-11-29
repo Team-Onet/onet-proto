@@ -50,3 +50,17 @@ enum AuthProvider {
   AUTH_PROVIDER_APPLE = 3;   // Sign in with Apple (identity token)
   AUTH_PROVIDER_STEAM = 4;   // Steam Web API 티켓
 }
+
+// 자산 종류. id 체계 = 종류별 스펙 카탈로그 (종류가 다르면 같은 id 가능)
+enum AssetType {
+  ASSET_TYPE_UNSPECIFIED = 0;
+  ASSET_TYPE_CURRENCY = 1;  // id = 스펙 client.currencies
+  ASSET_TYPE_ITEM = 2;      // id = 스펙 client.items
+}
+
+// 자산 수량 (가격 · 지급 · 보유 공용). 모르는 종류 · id (옛 앱) = 숨김
+message AssetAmount {
+  AssetType asset_type = 1;
+  int32 asset_id = 2;
+  int64 quantity = 3;
+}

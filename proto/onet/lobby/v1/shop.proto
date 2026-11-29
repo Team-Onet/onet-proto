@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package onet.lobby.v1;
+
+import "onet/common/v1/common_types.proto";
+
+option csharp_namespace = "Onet.Lobby.V1";
+option java_multiple_files = true;
+option java_outer_classname = "ShopProto";
+option java_package = "com.onet.lobby.v1";
+
+// ──────────────────────────────────────────────
+// Shop Service (lobby_token 인증 필요)
+// ──────────────────────────────────────────────
+
+service ShopService {
+  // 판매 중 상품 목록 (탭별)
+  rpc GetShop(GetShopRequest) returns (GetShopResponse);
+
+  // 상품 구매. 같은 request_id 재시도 = 1회만 처리 (응답 불확실 시 같은 값으로 재시도)
+  rpc PurchaseProduct(PurchaseProductRequest) returns (PurchaseProductResponse);
+}
+
+enum ShopBadge {
+  SHOP_BADGE_UNSPECIFIED = 0;  // 뱃지 없음
+  SHOP_BADGE_NEW = 1;
+  SHOP_BADGE_HOT = 2;
+}
+
+message GetShopRequest {}
+
+message GetShopResponse {
+  repeated ShopTab tabs = 1;  // 탭 표시 순서. 판매 중 상품 있는 탭만
+  string spec_version = 2;    // 이 목록을 만든 스펙 버전 → PurchaseProductRequest.spec_version 에 그대로
+}
+
+message ShopTab {
+  int32 id = 1;
+  string tab_label = 2;
+  repeated ShopProduct products = 3;  // 탭 안 노출 순서
+}
+
+message ShopProduct {
+  int32 product_id = 1;
+  string product_label = 2;
+  onet.common.v1.AssetAmount price = 3;
+  int64 original_price_amount = 4;                  // 할인 전 가격 (price 와 같은 자산). 0 = 할인 없음
+  repeated onet.common.v1.AssetAmount rewards = 5;
+  ShopBadge badge = 6;
+  int64 sale_ends_at_unix_ms = 7;                   // 판매 종료 시각. 0 = 상시
+}
+
+message PurchaseProductRequest {
+  int32 product_id = 1;
+  string request_id = 2;    // 클라 생성 UUID v4. 구매 1건 = 1개, 재시도 = 같은 값
+  string spec_version = 3;  // GetShopResponse.spec_version 그대로
+}
+
+message PurchaseProductResponse {
+  repeated onet.common.v1.AssetAmount assets = 1;  // 가격 · 지급 자산의 구매 후 보유량 (인벤토리 덮어쓰기)
+}

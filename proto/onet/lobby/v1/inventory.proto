@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package onet.lobby.v1;
+
+import "onet/common/v1/common_types.proto";
+
+option csharp_namespace = "Onet.Lobby.V1";
+option java_multiple_files = true;
+option java_outer_classname = "InventoryProto";
+option java_package = "com.onet.lobby.v1";
+
+// ──────────────────────────────────────────────
+// Inventory Service (lobby_token 인증 필요)
+// ──────────────────────────────────────────────
+
+service InventoryService {
+  // 보유 자산 (재화 · 아이템)
+  rpc GetInventory(GetInventoryRequest) returns (GetInventoryResponse);
+}
+
+message GetInventoryRequest {}
+
+message GetInventoryResponse {
+  repeated onet.common.v1.AssetAmount assets = 1;  // 보유량 > 0 전부
+}

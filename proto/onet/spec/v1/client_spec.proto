@@ -16,6 +16,13 @@ message ClientSpec {
   repeated SpecialBlockSpec special_blocks = 4; // 블록 능력별 수치 (특수블록 · 보너스 상자 보상 공용)
   NicknameRule nickname = 5;
   string version = 6;  // 묶음 버전 (번들러가 채움, 원본 json 에 쓰지 않음). 비교 = 같음 / 다름만 (대소 X)
+  repeated CurrencySpec currencies = 7;
+}
+
+// 재화 1건 (자산 종류 CURRENCY 의 id 카탈로그)
+message CurrencySpec {
+  int32 id = 1;
+  string currency_label = 2;  // snake_case 운영 식별자 = 클라 리소스 키 (아이콘 · 이름 i18n). 한 번 정하면 변경 X
 }
 
 // 맵 1건 = 블록 배치 + 보드 구성 튜닝 (그림 종류 · 그림당 쌍 · 칸 점수)
