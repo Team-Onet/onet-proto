@@ -19,6 +19,7 @@ enum ErrorCode {
   // 매치메이커
   ERROR_CODE_INVALID_LOBBY_TOKEN = 10000;
   ERROR_CODE_MATCH_NOT_FOUND = 10001;
+  ERROR_CODE_INVALID_MATCH_TICKET = 10002;   // 매칭 티켓 무효 · 만료 (60초). IssueMatchTicket 재발급 후 재시도
 
   // 배틀
   ERROR_CODE_INVALID_BATTLE_TOKEN = 20000;
@@ -48,4 +49,5 @@ enum ErrorCode {
   ERROR_CODE_NICKNAME_CHANGE_COOLDOWN = 30014;   // 닉네임 변경 쿨다운 중. ErrorDetail.nickname_change_available_at_unix_ms = 변경 가능 시각
   ERROR_CODE_INSUFFICIENT_ASSET = 30015;         // 가격 자산 보유량 부족. 구매 실패 (차감 · 지급 X)
   ERROR_CODE_PRODUCT_UNAVAILABLE = 30016;        // 판매 중 아닌 상품 (기간 외 · 판매 중지 · 폐기). GetShop 재조회
+  ERROR_CODE_ITEM_NOT_OWNED = 30017;             // 보유하지 않은 아이템 장착 시도. GetInventory 재조회
 }

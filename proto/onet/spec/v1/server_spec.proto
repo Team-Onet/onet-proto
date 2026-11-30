@@ -25,14 +25,14 @@ message ServerSpec {
 message ShopTabSpec {
   int32 id = 1;
   string tab_label = 2;              // snake_case 운영 식별자 = 클라 리소스 키. 한 번 정하면 변경 X
-  string internal_display_name = 3;  // 운영 표시명 (어드민 · CS, 클라 미전송). 비어 있지 않음 · 중복 X
+  string internal_display_name = 3;  // 운영 표시명 (어드민 · CS, 클라 미전송). 중복 X, 빈 값 = label 표시 (도입 전 묶음)
 }
 
 // 상품 = 가격 + 지급 구성 (보상 묶음 참조). 판매 여부 · 기간 · 순서 = 라이브 전시 (로비 shop_listing)
 message ProductSpec {
   int32 id = 1;
   string product_label = 2;                         // snake_case 운영 식별자 = 클라 리소스 키. 한 번 정하면 변경 X
-  string internal_display_name = 7;                 // 운영 표시명 (어드민 · CS, 클라 미전송). 비어 있지 않음 · 중복 X
+  string internal_display_name = 7;                 // 운영 표시명 (어드민 · CS, 클라 미전송). 중복 X, 빈 값 = label 표시 (도입 전 묶음)
   bool deprecated = 3;                              // 판매 불가 (id 는 삭제하지 않음 = 원장 참조)
   onet.common.v1.AssetAmount price = 4;
   int64 original_price_amount = 5;                  // 할인 전 가격 (price 와 같은 자산). 0 = 할인 없음

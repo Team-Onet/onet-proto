@@ -16,10 +16,29 @@ option java_package = "com.onet.lobby.v1";
 service InventoryService {
   // 보유 자산 (재화 · 아이템)
   rpc GetInventory(GetInventoryRequest) returns (GetInventoryResponse);
+
+  // 입장 아이템 장착 (전체 교체). 최대 ClientSpec.max_loadout 종 · 중복 X · 보유 ≥ 1 (아니면 ITEM_NOT_OWNED)
+  rpc SetLoadout(SetLoadoutRequest) returns (SetLoadoutResponse);
+
+  // 매칭 티켓 발급 (MatchRequest.match_ticket, 60초). 장착 중 보유 ≥ 1 아이템만 배틀로 가져감
+  rpc IssueMatchTicket(IssueMatchTicketRequest) returns (IssueMatchTicketResponse);
 }
 
 message GetInventoryRequest {}
 
 message GetInventoryResponse {
   repeated onet.common.v1.AssetAmount assets = 1;  // 보유량 > 0 전부
+  repeated int32 loadout = 2;                      // 장착 아이템 id (칸 순서). 보유 0 이어도 유지 (매칭 시 제외)
+}
+
+message SetLoadoutRequest {
+  repeated int32 item_ids = 1;  // 칸 순서. 빈 목록 = 전부 해제
+}
+
+message SetLoadoutResponse {}  // 성공 = 요청 순서 그대로 저장
+
+message IssueMatchTicketRequest {}
+
+message IssueMatchTicketResponse {
+  string match_ticket = 1;
 }
