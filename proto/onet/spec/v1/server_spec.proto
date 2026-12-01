@@ -59,10 +59,11 @@ message RewardBundleSpec {
 
 // 모드별 한 판 규칙. 인원 · 팀 구성은 모드 정의 (코드)
 message ModeSpec {
+  reserved 4;
+  reserved "tempo_window_ms";
   onet.common.v1.MatchMode mode = 1;
   int64 rejoin_grace_ms = 2;    // 재접속 유예. 0 = 재접속 불가 (끊기면 즉시 패배)
   TurnSpec turn = 3;
-  int64 tempo_window_ms = 4;    // 턴 시작 (턴 규칙 능력 개시 연출 후) 부터 이 안에 첫 매칭 = 템포 달성
   int32 fever_remaining_pct = 5; // 남은 블록 비율이 이 % 이하가 되면 피버
   AfkSpec afk = 6;
   SpecialBlockModeSpec special_block = 7;

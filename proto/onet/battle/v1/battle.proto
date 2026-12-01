@@ -73,16 +73,15 @@ message GameStarted {
 // 다음 턴 시작. 모든 플레이어에게 브로드캐스트.
 // turn_end_at_unix_ms: 이번 턴 종료 절대시각 (서버 unix ms). 클라는
 // server_time_ms 와 비교해 drift 보정 후 (deadline - now) 로 잔여시간 계산.
-// tempo_deadline_unix_ms: 이번 턴 템포 판정 마감 절대시각. 마감 전 첫 매칭 = 달성 (BlockMatched.tempo_hit).
-//   - 0 이면 미적용 (봇 턴 등). 그 외에는 항상 turn_end_at_unix_ms 이하.
 // 재접속 스냅샷 NextTurn 이 턴 전환 중에 오면 turn_end_at_unix_ms / turn_time_ms = 0 (BoardSyncResponse 와 동일, 곧 실제 NextTurn 수신).
 message NextTurn {
+  reserved 6;
+  reserved "tempo_deadline_unix_ms";
   string player_id = 1;
   int32 turn_time_ms = 2;       // 이번 턴 총 제한시간 (ms)
   int32 turn_number = 3;        // 전체 턴 카운터 (1부터 시작)
   bool is_prev_timeout = 4;     // 이전 턴이 타임아웃으로 종료된 경우 true
   int64 turn_end_at_unix_ms = 5; // 이번 턴 종료 절대시각 (서버 unix ms)
-  int64 tempo_deadline_unix_ms = 6; // 템포 판정 마감 절대시각. 0 = 미적용.
   repeated Effect effects = 7;  // 이 이벤트에서 재생할 연출 시퀀스 (턴 규칙 능력 개시 JOKER_ACTIVATED 등, trigger = 발동원)
   repeated onet.common.v1.AbilityType turn_abilities = 8;  // 이번 턴 활성 턴 규칙 능력 (JOKER). 일반 턴 = 빈 리스트
 }
@@ -104,7 +103,9 @@ message BlockSelected {
 // 소유: player_id = 매칭한 플레이어 (입력 주체), owner_team_id = 결과 소유 팀 (점령 · 능력 · 상자 보상).
 // 설치 함정 (아이템) 매칭이면 소유 = 매칭한 팀의 상대 팀. 뒤집기는 매칭당 최대 1회 (함정 여러 개 동시 = 1회).
 message BlockMatched {
-  string player_id = 1;                             // 매칭한 플레이어 (입력 주체). 템포 · 매칭 스탯 · 선택 연출 기준
+  reserved 9;
+  reserved "tempo_hit";
+  string player_id = 1;                             // 매칭한 플레이어 (입력 주체). 매칭 스탯 · 선택 연출 기준
   repeated BlockPos path = 2;                       // 경로상 모든 좌표. [0] = 시작 블록 칸, [last] = 끝 블록 칸. SNAKE 아이템 = 꺾기 무제한 경로
   repeated OccupiedSlot occupied = 3;               // 매칭 경로로 점유된 슬롯 (시작 · 끝 칸 포함, 소유 = owner_team_id). 능력 추가 점령분은 abilities 쪽
   int32 match_score = 4;                            // 경로 점수 (미점유 1 / 상대 점령 2 / 자기 점령 0 합산). 연출 참고용, 최종 점수와 무관
@@ -112,7 +113,6 @@ message BlockMatched {
   bool is_auto_match = 6;                           // true = 서버 자동 매칭 (턴 timeout 트리거). false = 사용자 매칭
   repeated Effect effects = 7;                     // 연출 시퀀스. 순서 = BLOCK_MATCHED → JOKER_MATCHED → 설치 함정 TRAP_SPRUNG* (trigger ITEM, 함정 칸마다) → 능력 연출 (abilities 순서, 셔플 · 대상 없는 폭탄 = 없음. 상자는 BONUS_BOX_BROKEN 먼저) → FEVER. 능력 연출 ↔ 결과 = Effect.trigger == AbilityResult.trigger
   repeated BlockPos joker_removed_blocks = 8;      // 조커 교차 매칭 (시작 · 끝 블록 art_num 상이) 시 짝 보정으로 추가 제거된 블록 (0 or 2개, 점령 X)
-  bool tempo_hit = 9;                              // 템포 판정 마감 (NextTurn.tempo_deadline_unix_ms) 전 첫 매칭. 자동 매칭 / 봇 = false
   repeated BoardObjectPassed board_object_passes = 10;  // 매칭 경로가 지나간 보드 오브젝트 (경로 순서, 미파괴 타격 포함). 파괴된 오브젝트는 보드에서 제거. 파괴 보상 = abilities (trigger BONUS_BOX, pos = 오브젝트 pos)
   repeated AbilityResult abilities = 11;            // 발동 능력 결과 (특수블록 · 상자 보상). 순서 = start 블록 → end 블록 → 경로 순 상자
   string owner_team_id = 12;                        // 결과 소유 팀 = occupied · thief · bomb 칸 소유 + 보너스 · 상자 보상 수령. 설치 함정 매칭이면 상대 팀 (항상 세팅)
