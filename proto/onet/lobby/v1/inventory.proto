@@ -20,7 +20,7 @@ service InventoryService {
   // 입장 아이템 장착 (전체 교체). 최대 ClientSpec.max_loadout 종 · 중복 X · 보유 ≥ 1 (아니면 ITEM_NOT_OWNED)
   rpc SetLoadout(SetLoadoutRequest) returns (SetLoadoutResponse);
 
-  // 매칭 티켓 발급 (MatchRequest.match_ticket, 60초). 장착 중 보유 ≥ 1 아이템만 배틀로 가져감
+  // 매칭 티켓 발급 (MatchRequest.match_ticket, 60초). 장착 중 보유 ≥ 1 아이템만 배틀로 가져감, 0개 = ENTRY_ITEM_REQUIRED (봇전 = 스펙 설정)
   rpc IssueMatchTicket(IssueMatchTicketRequest) returns (IssueMatchTicketResponse);
 }
 
@@ -37,7 +37,9 @@ message SetLoadoutRequest {
 
 message SetLoadoutResponse {}  // 성공 = 요청 순서 그대로 저장
 
-message IssueMatchTicketRequest {}
+message IssueMatchTicketRequest {
+  onet.common.v1.MatchMode mode = 1;  // 매칭할 모드 (StartMatch 와 같아야 함). UNSPECIFIED = INVALID_PARAM_VALUE
+}
 
 message IssueMatchTicketResponse {
   string match_ticket = 1;

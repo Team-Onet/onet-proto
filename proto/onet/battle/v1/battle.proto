@@ -406,5 +406,7 @@ message PlayerResult {
   int32 timeout_count = 5; // 타임아웃 횟수
   int32 bonus_score = 6;   // 보너스 능력 점수 개인 누적 (귀속 규칙 = 서버)
   int32 total_score = 7;   // 개인 총점
+  repeated onet.common.v1.AssetAmount rewards = 8;  // 결과 보상 (로비 반영 = 비동기, 로비 복귀 GetInventory). 봇 · 보상 없음 = 빈 값
+  repeated int32 lost_item_ids = 9;                 // 패배로 잃은 아이템 (들고 간 아이템 중 랜덤). 봇 · 승 · 무 = 빈 값
 }
 

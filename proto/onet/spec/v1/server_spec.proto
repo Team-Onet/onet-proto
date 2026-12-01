@@ -19,6 +19,18 @@ message ServerSpec {
   repeated ShopTabSpec shop_tabs = 6;  // 목록 순서 = 탭 표시 순서
   repeated ProductSpec products = 7;
   repeated RewardBundleSpec reward_bundles = 8;
+  int32 signup_reward_bundle_id = 9;      // 신규 가입 지급 = reward_bundles id. 0 = 지급 없음
+  MatchRewardSpec match_reward = 10;      // 사람 대전 (SOLO 등) 결과 보상 · 패배 소실
+  MatchRewardSpec bot_match_reward = 11;  // 봇전 (SOLO_BOT) 결과 보상 · 패배 소실
+  bool bot_match_requires_item = 12;      // 봇전 입장 = 들고 갈 아이템 ≥ 1 필수 (사람 대전 = 항상 필수)
+}
+
+// 대전 결과 보상 (사람 플레이어만). 번들 id 0 = 보상 없음. 서버 장애 중단 (ABORTED) = 보상 · 소실 없음
+message MatchRewardSpec {
+  int32 win_bundle_id = 1;
+  int32 draw_bundle_id = 2;
+  int32 loss_bundle_id = 3;
+  int32 lost_item_count = 4;  // 패배 시 들고 간 아이템 중 잃는 개수 (랜덤, 1개씩). 0 = 소실 없음
 }
 
 // 상점 탭 정의. 상품 → 탭 연결 = 라이브 전시 (로비 shop_listing)

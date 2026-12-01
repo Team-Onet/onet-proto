@@ -30,6 +30,7 @@ enum ErrorCode {
   ERROR_CODE_INVALID_BLOCK_POS = 20005;    // 유효하지 않은 블록 좌표
   ERROR_CODE_ITEM_UNAVAILABLE = 20006;     // 가져오지 않았거나 이미 쓴 아이템, 또는 이번 턴 이미 아이템 사용
   ERROR_CODE_ITEM_CONDITION_NOT_MET = 20007;  // 아이템 발동 조건 미달 (예: 후크의 갈고리 = 상대 점령 5곳 미만). 소모 X
+  ERROR_CODE_ALREADY_IN_MATCH = 20008;      // 진행 중인 대전 있음 (다른 방 입장 · 매칭 티켓 발급 거절). 그 판이 끝난 뒤 재시도
 
   // 로비
   ERROR_CODE_INVALID_CREDENTIALS = 30000;        // 로그인 자격 무효 (서명 · 대상 앱 · 만료 · nonce · 게스트 키 불일치). 공급자 SDK 로그인부터 재시도
@@ -50,4 +51,5 @@ enum ErrorCode {
   ERROR_CODE_INSUFFICIENT_ASSET = 30015;         // 가격 자산 보유량 부족. 구매 실패 (차감 · 지급 X)
   ERROR_CODE_PRODUCT_UNAVAILABLE = 30016;        // 판매 중 아닌 상품 (기간 외 · 판매 중지 · 폐기). GetShop 재조회
   ERROR_CODE_ITEM_NOT_OWNED = 30017;             // 보유하지 않은 아이템 장착 시도. GetInventory 재조회
+  ERROR_CODE_ENTRY_ITEM_REQUIRED = 30018;        // 들고 갈 아이템 (장착 중 보유) 0개 = 매칭 불가. 아이템 장착 · 구매 안내
 }
