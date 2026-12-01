@@ -37,7 +37,7 @@ MatchMode mode = 2;                 // 컴파일 에러
 
 ## 필드 번호 규칙
 - 한번 배포된 필드 번호는 절대 재사용 금지
-- 필드 삭제 시 `reserved` 처리하거나 버전 올려서 재배포
+- 필드 · enum 값 삭제 = `reserved` 번호 + 이름 필수 (저장된 스펙 묶음 · 배포된 클라가 옛 bytes 를 읽음). 검사 = `buf breaking` WIRE_JSON + RPC · 서비스 삭제 금지, 직전 릴리스 태그 대비 (CI + publish, 실패 = 배포 X). 의도한 RPC 삭제 = deprecated 배포 → 최소 앱 버전 올림 → 삭제 커밋에 `buf.yaml` `ignore_only` (그 파일만) → 태그 배포 후 해제 삭제 (절차 = `buf.yaml` 주석)
 - 필드 추가는 항상 마지막 번호 다음에 append
 
 ## ErrorCode 범위

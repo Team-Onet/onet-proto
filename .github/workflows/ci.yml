@@ -14,17 +14,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check for existing release tags
+      - name: Latest release tag (breaking 기준)
         id: tags
-        run: |
-          if git ls-remote --tags origin | grep -q 'refs/tags/v'; then
-            echo "has_tags=true" >> $GITHUB_OUTPUT
-          else
-            echo "has_tags=false" >> $GITHUB_OUTPUT
-          fi
+        run: echo "latest=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
 
       - uses: bufbuild/buf-action@v1
         with:
           lint: true
-          breaking: ${{ steps.tags.outputs.has_tags == 'true' }}
-          breaking_against: ${{ steps.tags.outputs.has_tags == 'true' && format('https://github.com/{0}/onet-proto.git#branch=main', github.repository_owner) || '' }}
+          breaking: ${{ steps.tags.outputs.latest != '' }}
+          breaking_against: ${{ steps.tags.outputs.latest != '' && format('.git#tag={0}', steps.tags.outputs.latest) || '' }}

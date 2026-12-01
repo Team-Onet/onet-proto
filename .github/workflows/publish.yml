@@ -6,7 +6,28 @@ on:
       - 'v*'
 
 jobs:
+  # 직전 릴리스 태그 대비 와이어 호환 (buf.yaml breaking). 실패 = 패키지 배포 X
+  breaking:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Previous release tag
+        id: prev
+        run: echo "tag=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+
+      - uses: bufbuild/buf-action@v1
+        if: steps.prev.outputs.tag != ''
+        with:
+          push: false
+          lint: false
+          breaking: true
+          breaking_against: .git#tag=${{ steps.prev.outputs.tag }}
+
   publish-csharp:
+    needs: breaking
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -57,6 +78,7 @@ jobs:
             --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
 
   publish-java:
+    needs: breaking
     runs-on: ubuntu-latest
     permissions:
       contents: read

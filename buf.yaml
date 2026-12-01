@@ -14,6 +14,14 @@ lint:
     - ENUM_VALUE_PREFIX
     - ENUM_ZERO_VALUE_SUFFIX
 
+# 직전 릴리스 태그와 비교 (CI · publish, 실패 = 배포 X)
+# WIRE_JSON = 필드 · enum 값 삭제 시 reserved 필수 (번호 재사용 · 타입 변경 금지), *_NO_DELETE = 구버전 앱이 부르는 RPC 삭제 금지
 breaking:
   use:
-    - FILE
+    - WIRE_JSON
+    - SERVICE_NO_DELETE
+    - RPC_NO_DELETE
+  # 의도한 RPC 삭제 = 그 릴리스만 해당 파일 검사 해제, 태그 배포 후 제거
+  # ignore_only:
+  #   RPC_NO_DELETE:
+  #     - proto/onet/lobby/v1/lobby_public.proto

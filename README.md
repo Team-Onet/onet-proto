@@ -53,7 +53,7 @@ brew install bufbuild/buf/buf
 
 buf lint
 buf build
-buf breaking --against '.git#branch=main'
+buf breaking --against ".git#tag=$(git describe --tags --abbrev=0 --match 'v*')"
 ```
 
 ## 배포
