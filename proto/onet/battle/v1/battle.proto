@@ -312,6 +312,7 @@ message PlayerInfo {
   string team_id = 3;  // 서버가 부여한 팀 식별자. 같은 team_id = 같은 팀.
   bool is_bot = 4;     // 봇 플레이어 여부
   repeated ItemSlot items = 5;  // 입장 아이템 슬롯 (입장 순서, 최대 3, 전원 공개). 사용 갱신 = ItemUsed, 재접속 시 현재값
+  int32 character_id = 6;       // 대표 캐릭터 (스펙 client.characters). 봇 = 서버 랜덤. 0 = 미지정 → 클라 기본 외형
 }
 
 // 입장 아이템 슬롯 1칸. 아이템은 판당 1회 → used 면 소진

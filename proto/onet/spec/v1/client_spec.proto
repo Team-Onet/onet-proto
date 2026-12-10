@@ -17,6 +17,14 @@ message ClientSpec {
   NicknameRule nickname = 5;
   string version = 6;  // 묶음 버전 (번들러가 채움, 원본 json 에 쓰지 않음). 비교 = 같음 / 다름만 (대소 X)
   repeated CurrencySpec currencies = 7;
+  repeated CharacterSpec characters = 8;
+}
+
+// 캐릭터 1건 (자산 종류 CHARACTER 의 id 카탈로그). 초기 선택 후보 = 서버 settings → LoginResponse.starter_character_ids
+message CharacterSpec {
+  int32 id = 1;
+  string character_label = 2;  // snake_case 운영 식별자 = 클라 리소스 키 (이름 · 외형). 한 번 정하면 변경 X
+  bool deprecated = 3;         // 신규 지급 · 판매 · 초기 선택 · 봇 외형 제외 (보유분 장착 · 표시 유지)
 }
 
 // 재화 1건 (자산 종류 CURRENCY 의 id 카탈로그)

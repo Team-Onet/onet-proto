@@ -84,6 +84,7 @@ message LoginResponse {
   int64 lobby_token_expires_at_unix_ms = 7;
   bool is_new = 8;                              // 이번 로그인으로 생성된 계정 (소셜 첫 로그인)
   int64 withdrawal_scheduled_at_unix_ms = 9;    // 탈퇴 유예 중이면 완료 예정 시각, 아니면 0
+  repeated int32 starter_character_ids = 10;   // 초기 캐릭터 선택 후보 (표시 순서). 비어 있음 = 선택 완료. 선택 = InventoryService.ChooseStarterCharacter
 }
 
 // ──────────────────────────────────────────────

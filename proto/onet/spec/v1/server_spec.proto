@@ -23,6 +23,7 @@ message ServerSpec {
   MatchRewardSpec match_reward = 10;      // 사람 대전 (SOLO 등) 결과 보상 · 패배 소실
   MatchRewardSpec bot_match_reward = 11;  // 봇전 (SOLO_BOT) 결과 보상 · 패배 소실
   bool bot_match_requires_item = 12;      // 봇전 입장 = 들고 갈 아이템 ≥ 1 필수 (사람 대전 = 항상 필수)
+  repeated int32 starter_character_ids = 13;  // 초기 캐릭터 선택 후보 (목록 순서 = 표시 순서). 클라 = LoginResponse.starter_character_ids
 }
 
 // 대전 결과 보상 (사람 플레이어만). 번들 id 0 = 보상 없음. 서버 장애 중단 (ABORTED) = 보상 · 소실 없음

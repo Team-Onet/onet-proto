@@ -56,6 +56,7 @@ enum AssetType {
   ASSET_TYPE_UNSPECIFIED = 0;
   ASSET_TYPE_CURRENCY = 1;  // id = 스펙 client.currencies
   ASSET_TYPE_ITEM = 2;      // id = 스펙 client.items
+  ASSET_TYPE_CHARACTER = 3; // id = 스펙 client.characters. 보유형 (수량 0 · 1)
 }
 
 // 자산 수량 (가격 · 지급 · 보유 공용). 모르는 종류 · id (옛 앱) = 숨김

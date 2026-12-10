@@ -29,6 +29,9 @@ service LobbyService {
 
   // 닉네임 설정.
   rpc SetNickname(SetNicknameRequest) returns (SetNicknameResponse);
+
+  // 다른 플레이어 프로필 (대전 상대 · 친구). 없는 플레이어 = PLAYER_NOT_FOUND
+  rpc GetPlayerProfile(GetPlayerProfileRequest) returns (GetPlayerProfileResponse);
 }
 
 // 연동된 로그인 수단 1개
@@ -84,4 +87,20 @@ message SetNicknameResponse {
   string nickname = 1;
   string lobby_token = 2;                       // 새 닉네임이 담긴 access token (즉시 교체, refresh_token 은 그대로)
   int64 lobby_token_expires_at_unix_ms = 3;
+}
+
+message GetPlayerProfileRequest {
+  string player_id = 1;
+}
+
+message GetPlayerProfileResponse {
+  PlayerProfile profile = 1;
+}
+
+// 타인에게 보여주는 플레이어 요약 (프로필 · 이후 친구 목록 · 친구 요청 공용)
+message PlayerProfile {
+  string player_id = 1;
+  string player_code = 2;
+  string nickname = 3;
+  int32 character_id = 4;  // 대표 캐릭터 (0 = 미선택)
 }

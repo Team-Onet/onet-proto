@@ -14,7 +14,7 @@ option java_package = "com.onet.lobby.v1";
 // ──────────────────────────────────────────────
 
 service InventoryService {
-  // 보유 자산 (재화 · 아이템)
+  // 보유 자산 (재화 · 아이템 · 캐릭터) + 장착
   rpc GetInventory(GetInventoryRequest) returns (GetInventoryResponse);
 
   // 입장 아이템 장착 (전체 교체). 최대 ClientSpec.max_loadout 종 · 중복 X · 보유 ≥ 1 (아니면 ITEM_NOT_OWNED)
@@ -22,6 +22,12 @@ service InventoryService {
 
   // 매칭 티켓 발급 (MatchRequest.match_ticket, 60초). 장착 중 보유 ≥ 1 아이템만 배틀로 가져감, 0개 = ENTRY_ITEM_REQUIRED (봇전 = 스펙 설정)
   rpc IssueMatchTicket(IssueMatchTicketRequest) returns (IssueMatchTicketResponse);
+
+  // 초기 캐릭터 선택 (플레이어당 1회, LoginResponse.starter_character_ids 중 1개 지급 + 대표 지정). 이미 선택 = 기존 캐릭터로 성공
+  rpc ChooseStarterCharacter(ChooseStarterCharacterRequest) returns (ChooseStarterCharacterResponse);
+
+  // 대표 캐릭터 지정. 보유 캐릭터만 (아니면 CHARACTER_NOT_OWNED)
+  rpc SetCharacter(SetCharacterRequest) returns (SetCharacterResponse);
 }
 
 message GetInventoryRequest {}
@@ -29,6 +35,7 @@ message GetInventoryRequest {}
 message GetInventoryResponse {
   repeated onet.common.v1.AssetAmount assets = 1;  // 보유량 > 0 전부
   repeated int32 loadout = 2;                      // 장착 아이템 id (칸 순서). 보유 0 이어도 유지 (매칭 시 제외)
+  int32 character_id = 3;                          // 대표 캐릭터 (0 = 미선택)
 }
 
 message SetLoadoutRequest {
@@ -44,3 +51,17 @@ message IssueMatchTicketRequest {
 message IssueMatchTicketResponse {
   string match_ticket = 1;
 }
+
+message ChooseStarterCharacterRequest {
+  int32 character_id = 1;  // LoginResponse.starter_character_ids 중 1개
+}
+
+message ChooseStarterCharacterResponse {
+  int32 character_id = 1;  // 실제 선택된 캐릭터 (이미 선택 = 기존 값, 요청 값 무시)
+}
+
+message SetCharacterRequest {
+  int32 character_id = 1;
+}
+
+message SetCharacterResponse {}
