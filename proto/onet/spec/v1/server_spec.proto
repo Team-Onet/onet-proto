@@ -71,6 +71,7 @@ message ModeSpec {
   CatchUpSpec catch_up = 8;
   ConveyorSpec conveyor = 9;
   BoardObjectSpec board_object = 10;
+  bool record_match = 11;       // 대전 기록 (로비 match_record) 저장. 결과 보상 · 소실 반영과 무관
 }
 
 // 턴 시간 = 남은 블록 비율로 max → min 선형, 피버면 감소분 차감 + 턴 규칙 능력 개시 연출 합산 → min 미만이면 min

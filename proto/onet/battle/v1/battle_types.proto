@@ -96,3 +96,9 @@ enum BonusBoxType {
   BONUS_BOX_TYPE_UNSPECIFIED = 0;
   BONUS_BOX_TYPE_NORMAL = 1;  // 일반 박스. 보상 = 블록 능력 1개 랜덤 (SHUFFLE 제외, BlockMatched.abilities trigger BONUS_BOX)
 }
+
+// 입장 아이템 슬롯 1칸. 아이템은 판당 1회 → used 면 소진 (배틀 PlayerInfo · 로비 전적 공용)
+message ItemSlot {
+  int32 item_id = 1;  // 카탈로그 아이템 id
+  bool used = 2;
+}

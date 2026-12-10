@@ -16,6 +16,14 @@ enum MatchMode {
   MATCH_MODE_TEAM_BOT = 40;  // 2v2 봇전
 }
 
+// 대전 결과 (플레이어 기준). 로비 전적 · 이후 티어 공용
+enum MatchOutcome {
+  MATCH_OUTCOME_UNSPECIFIED = 0;
+  MATCH_OUTCOME_WIN = 1;
+  MATCH_OUTCOME_DRAW = 2;
+  MATCH_OUTCOME_LOSS = 3;
+}
+
 // 능력 = 보드 효과 1개. 발동원 (특수블록 · 보너스 상자 · 아이템 · 캐치업) 무관 공용.
 // 아이템 스펙 = item_id → ability (같은 능력의 수치 변형은 item_id 로 구분). activation = 능력별 고정 (스펙 · DB 값 아님)
 enum AbilityType {

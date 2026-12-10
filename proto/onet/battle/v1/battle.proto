@@ -315,12 +315,6 @@ message PlayerInfo {
   int32 character_id = 6;       // 대표 캐릭터 (스펙 client.characters). 봇 = 서버 랜덤. 0 = 미지정 → 클라 기본 외형
 }
 
-// 입장 아이템 슬롯 1칸. 아이템은 판당 1회 → used 면 소진
-message ItemSlot {
-  int32 item_id = 1;  // 카탈로그 아이템 id
-  bool used = 2;
-}
-
 // 보드 전체 상태 스냅샷.
 // RoomJoined 및 BoardSyncResponse 에서 사용.
 // width/height/seed 는 RoomJoined 에서만 의미있고 BoardSyncResponse 에서는 무시해도 됨.

@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package onet.lobby.v1;
 
+import "onet/battle/v1/battle_types.proto";
 import "onet/common/v1/common_types.proto";
 import "onet/lobby/v1/lobby_public.proto";
 
@@ -32,6 +33,9 @@ service LobbyService {
 
   // 다른 플레이어 프로필 (대전 상대 · 친구). 없는 플레이어 = PLAYER_NOT_FOUND
   rpc GetPlayerProfile(GetPlayerProfileRequest) returns (GetPlayerProfileResponse);
+
+  // 내 전적 (최근순, 커서 페이징). 기록 모드 = 서버 스펙 (현재 SOLO · TEAM), 보관 1년
+  rpc GetMatchHistory(GetMatchHistoryRequest) returns (GetMatchHistoryResponse);
 }
 
 // 연동된 로그인 수단 1개
@@ -103,4 +107,44 @@ message PlayerProfile {
   string player_code = 2;
   string nickname = 3;
   int32 character_id = 4;  // 대표 캐릭터 (0 = 미선택)
+}
+
+// ──────────────────────────────────────────────
+// GetMatchHistory
+// ──────────────────────────────────────────────
+
+message GetMatchHistoryRequest {
+  string cursor = 1;  // 빈 값 = 첫 페이지, 다음 = 직전 응답 next_cursor 그대로 (형식 해석 금지)
+  int32 limit = 2;    // 페이지 크기 1 ~ 20
+}
+
+message GetMatchHistoryResponse {
+  repeated MatchHistoryEntry matches = 1;  // 최근 종료순
+  string next_cursor = 2;                  // 빈 값 = 마지막 페이지
+}
+
+// 판 1건
+message MatchHistoryEntry {
+  string room_id = 1;                      // 판 식별자 (목록 키 · 문의 시 판 지정)
+  onet.common.v1.MatchMode mode = 2;
+  int32 map_id = 3;
+  onet.battle.v1.GameEndReason end_reason = 4;
+  int64 started_at_unix_ms = 5;            // 플레이 시작 (준비 완료 후 첫 턴)
+  int64 ended_at_unix_ms = 6;
+  repeated MatchHistoryPlayer players = 7; // 기록된 사람 참가자 전원 (나 포함 = player_id 로 식별, 내 승패 = 내 행)
+}
+
+// 판 참가자 1명
+message MatchHistoryPlayer {
+  string player_id = 1;
+  string nickname = 2;                     // 현재 닉네임 (판 당시 X, 탈퇴 = 익명화 값)
+  int32 team_id = 3;
+  onet.common.v1.MatchOutcome outcome = 4;
+  int32 character_id = 5;                  // 판 당시 대표 캐릭터 (0 = 미선택)
+  int32 tile_count = 6;                    // 점령 타일 수
+  int32 matched_count = 7;
+  int32 timeout_count = 8;
+  int32 bonus_score = 9;
+  int32 total_score = 10;
+  repeated onet.battle.v1.ItemSlot items = 11;  // 들고 간 아이템 (입장 순서) + 사용 여부
 }
