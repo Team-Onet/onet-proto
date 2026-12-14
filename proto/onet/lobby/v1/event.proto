@@ -1,0 +1,247 @@
+syntax = "proto3";
+
+package onet.lobby.v1;
+
+import "onet/common/v1/common_types.proto";
+
+option csharp_namespace = "Onet.Lobby.V1";
+option java_multiple_files = true;
+option java_outer_classname = "EventProto";
+option java_package = "com.onet.lobby.v1";
+
+// ──────────────────────────────────────────────
+// Event Service (lobby_token 인증 필요)
+// ──────────────────────────────────────────────
+
+service EventService {
+  // 이벤트 목록. 호출 = 마감 지난 이벤트 정산 (미수령 보상 강제 지급) · 다음 회차 열기 포함 → 로비 진입 · 판 끝나고 복귀 시 1회
+  rpc GetEvents(GetEventsRequest) returns (GetEventsResponse);
+
+  // 미니게임 선택 (기회 1개 소비). 응답 불확실 = 같은 action_seq 재시도 (처리됨 = 현재 상태 응답)
+  rpc ActEvent(ActEventRequest) returns (ActEventResponse);
+
+  // 수령 대기 (CLAIMABLE) 보상 수령. 이미 수령 = 성공
+  rpc ClaimEventReward(ClaimEventRewardRequest) returns (ClaimEventRewardResponse);
+}
+
+// 이벤트 진행 상태
+enum EventStatus {
+  EVENT_STATUS_UNSPECIFIED = 0;
+  EVENT_STATUS_ACTIVE = 1;    // 진행 중
+  EVENT_STATUS_FINISHED = 2;  // 종료 조건 달성 (마감까지 수령 가능)
+  EVENT_STATUS_CLOSING = 3;   // 마감 후 유예 (마감 전 시작한 판 반영 · 남은 기회 선택 · 수령)
+  EVENT_STATUS_SETTLED = 4;   // 정산 완료 (settled_events 전용)
+}
+
+// 이벤트 보상 상태
+enum EventRewardStatus {
+  EVENT_REWARD_STATUS_UNSPECIFIED = 0;
+  EVENT_REWARD_STATUS_LOCKED = 1;             // 미달성 (assets = 확정 자산, random = 추첨 예정)
+  EVENT_REWARD_STATUS_CLAIMABLE = 2;          // 달성 · 수령 대기 (ClaimEventReward)
+  EVENT_REWARD_STATUS_GRANTED = 3;            // 지급 완료
+  EVENT_REWARD_STATUS_GRANTED_ON_SETTLE = 4;  // 미수령 → 정산 시 강제 지급 (settled_events)
+  EVENT_REWARD_STATUS_FORFEITED = 5;          // 보관 기간 경과 소멸 (settled_events)
+}
+
+// 이벤트 식별 (회차까지 포함 → 지난 회차 요청 = EVENT_CLOSED)
+message EventRef {
+  int32 event_schedule_id = 1;
+  int32 repeat_no = 2;
+  int32 round_no = 3;
+  int32 slot_no = 4;
+}
+
+message GetEventsRequest {}
+
+message GetEventsResponse {
+  repeated EventSchedule schedules = 1;     // 진행 중 일정 (노출 순서)
+  repeated PlayerEvent settled_events = 2;  // 이번 호출에서 정산된 이벤트 (강제 지급 · 소멸 알림 1회). 비어 있지 않음 = GetInventory 재조회
+}
+
+message EventSchedule {
+  int32 event_schedule_id = 1;
+  int64 next_opens_at_unix_ms = 2;  // 현재 회차 전부 정산 후 다음 회차 대기 = 오픈 예정 시각 (그 시각 이후 GetEvents), 그 외 0
+  repeated PlayerEvent events = 3;  // 현재 회차 이벤트 (순번 순). 대기 중 = 빈 값
+}
+
+message PlayerEvent {
+  EventRef ref = 1;
+  string event_label = 2;           // 클라 리소스 키 (예 balloon_pop)
+  EventStatus status = 3;
+  int64 closes_at_unix_ms = 4;      // 마감 (이후 시작한 판 = 반영 X)
+  int64 settles_at_unix_ms = 5;     // 유예 끝 = 정산 시각
+  int32 action_seq = 6;             // 처리된 선택 수. 다음 ActEvent = + 1
+  int32 chances = 7;                // 남은 선택 기회. 일정 종료 (긴급 중지) 로 닫힘 = 0
+  int32 played_count = 8;           // 반영된 판 수
+  repeated EventReward rewards = 9; // 보상 키 전부 (설정 순서)
+  oneof view {                      // 타입별 진행 (숨김 값 제외 + 마지막 선택 결과)
+    MilestoneView milestone = 20;
+    PickStreakView pick_streak = 21;
+    PatternGridView pattern_grid = 22;
+    AiRaceView ai_race = 23;
+    FishingView fishing = 24;
+    NumberGuessView number_guess = 25;
+    DoubleOrNothingView double_or_nothing = 26;
+    ShellGameView shell_game = 27;
+    GridPathView grid_path = 28;
+  }
+}
+
+message EventReward {
+  string reward_key = 1;                           // 이벤트 안 유일 (단계 · 결과 키)
+  repeated onet.common.v1.AssetAmount assets = 2;  // 확정 자산 (LOCKED = 지급 예정 고정분, 그 외 = 실제 지급 · 지급 예정)
+  EventRewardStatus status = 3;
+  repeated RandomReward random = 4;                // LOCKED 전용: 달성 시 추첨
+}
+
+message RandomReward {
+  repeated onet.common.v1.AssetAmount candidates = 1;  // 후보 (quantity = 1개당 수량)
+  int32 count = 2;                                     // 후보 중 뽑는 수
+}
+
+// 단계 달성 (풍선 팡팡 · 깃발 탈환전). 보상 키 = 단계 키
+message MilestoneView {
+  repeated MilestoneStep steps = 1;
+}
+
+message MilestoneStep {
+  string step_key = 1;
+  repeated MilestoneCondition conditions = 2;
+}
+
+message MilestoneCondition {
+  int32 current = 1;
+  int32 target = 2;
+}
+
+// 골라서 연승 (아이템 특급배송). 보상 키 = item
+message PickStreakView {
+  repeated int32 offered_item_ids = 1;  // 제시 후보
+  int32 picked_item_id = 2;             // 0 = 미선택
+  int32 streak = 3;
+  int32 streak_target = 4;
+  bool can_change = 5;                  // 선택 변경 가능 (연승 < 설정값)
+}
+
+// 무늬 맞추기 (동일한 무늬 3개 찾기). 보상 키 = 무늬 키
+message PatternGridView {
+  int32 grid_size = 1;                  // n (n × n)
+  repeated string cell_patterns = 2;    // 칸별 무늬 키 (행 우선, 공개)
+  repeated int32 picked_cells = 3;      // 고른 칸 (선택 순서)
+  int32 complete_count = 4;             // 같은 무늬 k개 = 완성
+  string completed_pattern = 5;         // 완성 무늬 (빈 값 = 미완성)
+}
+
+// AI 경주 (별빛 역주). 보상 키 = 순위 구간 키
+message AiRaceView {
+  int32 rounds = 1;                     // 총 판 수
+  int32 my_position = 2;
+  repeated int32 bot_positions = 3;
+  int32 my_rank = 4;                    // 확정 순위 (0 = 진행 중)
+}
+
+// 낚시 (보물섬 낚시). 보상 키 = 마리 단계 키 · golden
+message FishingView {
+  int32 fish_count = 1;
+  int32 golden_count = 2;
+}
+
+// 숫자 맞추기 (딱 한 자리 금고). 보상 키 = correct · all_wrong
+message NumberGuessView {
+  int32 min = 1;
+  int32 max = 2;
+  int32 attempts = 3;                   // 총 기회
+  repeated NumberGuess guesses = 4;
+  int32 answer = 5;                     // 종료 후만 공개 (진행 중 0)
+}
+
+message NumberGuess {
+  int32 number = 1;
+  GuessHint hint = 2;
+}
+
+enum GuessHint {
+  GUESS_HINT_UNSPECIFIED = 0;
+  GUESS_HINT_CORRECT = 1;
+  GUESS_HINT_UP = 2;    // 정답이 더 큼
+  GUESS_HINT_DOWN = 3;  // 정답이 더 작음
+}
+
+// 수령 or 도전 (한 판 더! 로켓). 보상 키 = take · win · other
+message DoubleOrNothingView {
+  RocketPhase phase = 1;
+}
+
+enum RocketPhase {
+  ROCKET_PHASE_UNSPECIFIED = 0;
+  ROCKET_PHASE_WAIT_WIN = 1;     // 첫 승 대기
+  ROCKET_PHASE_CHOOSE = 2;       // 바로 받기 / 도전 선택 (ActEvent.challenge)
+  ROCKET_PHASE_CHALLENGING = 3;  // 도전 판 대기
+  ROCKET_PHASE_DONE = 4;
+}
+
+// 섞인 컵 찾기 (꼬마 유령을 찾아라). 보상 키 = 정답 회차 키
+message ShellGameView {
+  int32 cups = 1;
+  int32 rounds = 2;                     // 총 선택 수
+  ShellShuffle pending = 3;             // 선택 대기 섞기 (기회 있을 때만)
+  repeated ShellResult results = 4;     // 지난 선택
+}
+
+message ShellShuffle {
+  int32 start_cup = 1;                  // 유령이 처음 숨는 컵 (0부터)
+  repeated ShellSwap swaps = 2;         // 섞기 순서 (연출)
+}
+
+message ShellSwap {
+  int32 a = 1;
+  int32 b = 2;
+}
+
+message ShellResult {
+  int32 picked_cup = 1;
+  int32 answer_cup = 2;
+}
+
+// 격자 이동 (아기 펭귄 구조대). 칸 = 행 우선 index, 출발 0 · 도착 n×n−1. 보상 키 = 물고기 칸 키 · goal
+message GridPathView {
+  int32 grid_size = 1;
+  int32 position = 2;
+  repeated int32 fish_cells = 3;
+  repeated int32 collected_cells = 4;
+}
+
+enum MoveDirection {
+  MOVE_DIRECTION_UNSPECIFIED = 0;
+  MOVE_DIRECTION_RIGHT = 1;
+  MOVE_DIRECTION_DOWN = 2;
+}
+
+message ActEventRequest {
+  EventRef ref = 1;
+  int32 action_seq = 2;      // PlayerEvent.action_seq + 1
+  oneof action {
+    int32 pick_item_id = 10;  // 특급배송 후보 선택
+    int32 pick_cell = 11;     // 무늬 칸 (행 우선)
+    bool golden = 12;         // 낚시 타이밍 결과 (true = 금빛 구간)
+    int32 guess_number = 13;  // 금고 추측
+    bool challenge = 14;      // 로켓: true = 도전, false = 바로 받기
+    int32 pick_cup = 15;      // 유령 컵 (0부터)
+    MoveDirection move = 16;  // 펭귄 이동
+  }
+}
+
+message ActEventResponse {
+  PlayerEvent event = 1;
+  repeated onet.common.v1.AssetAmount assets = 2;  // 이번 요청 지급 자산의 지급 후 보유량 (인벤토리 덮어쓰기)
+}
+
+message ClaimEventRewardRequest {
+  EventRef ref = 1;
+  string reward_key = 2;
+}
+
+message ClaimEventRewardResponse {
+  PlayerEvent event = 1;
+  repeated onet.common.v1.AssetAmount assets = 2;  // 지급 자산의 지급 후 보유량 (이미 수령 = 빈 값)
+}

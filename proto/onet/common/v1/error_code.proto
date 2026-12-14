@@ -55,4 +55,6 @@ enum ErrorCode {
   ERROR_CODE_ENTRY_ITEM_REQUIRED = 30018;        // 들고 갈 아이템 (장착 중 보유) 0개 = 매칭 불가. 아이템 장착 · 구매 안내
   ERROR_CODE_ALREADY_OWNED = 30019;              // 이미 보유한 보유형 자산 (캐릭터) 구매 · 선택. GetShop · GetInventory 재조회
   ERROR_CODE_CHARACTER_NOT_OWNED = 30020;        // 보유하지 않은 캐릭터 대표 지정. GetInventory 재조회
+  ERROR_CODE_EVENT_CLOSED = 30021;               // 이벤트 선택 · 수령 불가 (정산됨 · 지난 회차 · 일정 종료 · 보관 기간 경과). GetEvents 재조회
+  ERROR_CODE_EVENT_NO_CHANCE = 30022;            // 이벤트 선택 기회 없음 (판을 더 해야 함)
 }
