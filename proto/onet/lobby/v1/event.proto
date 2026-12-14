@@ -233,7 +233,7 @@ message ActEventRequest {
 
 message ActEventResponse {
   PlayerEvent event = 1;
-  repeated onet.common.v1.AssetAmount assets = 2;  // 이번 요청 지급 자산의 지급 후 보유량 (인벤토리 덮어쓰기)
+  repeated onet.common.v1.AssetAmount assets = 2;  // 이 이벤트 지급 완료 자산의 현재 보유량 (인벤토리 덮어쓰기)
 }
 
 message ClaimEventRewardRequest {
@@ -243,5 +243,5 @@ message ClaimEventRewardRequest {
 
 message ClaimEventRewardResponse {
   PlayerEvent event = 1;
-  repeated onet.common.v1.AssetAmount assets = 2;  // 지급 자산의 지급 후 보유량 (이미 수령 = 빈 값)
+  repeated onet.common.v1.AssetAmount assets = 2;  // 이 이벤트 지급 완료 자산의 현재 보유량 (인벤토리 덮어쓰기)
 }
