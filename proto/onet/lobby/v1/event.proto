@@ -62,6 +62,14 @@ message EventSchedule {
   int32 event_schedule_id = 1;
   int64 next_opens_at_unix_ms = 2;  // 현재 회차 전부 정산 후 다음 회차 대기 = 오픈 예정 시각 (그 시각 이후 GetEvents), 그 외 0
   repeated PlayerEvent events = 3;  // 현재 회차 이벤트 (순번 순). 대기 중 = 빈 값
+  repeated UpcomingEvent upcoming = 4;  // 이후 회차 이벤트 (회차 · 순번 순, 마지막 회차까지 = 반복 X, 일정 종료 전 열리는 회차만)
+}
+
+// 진행 예정 이벤트 (표시 전용). 오픈 = 가장 빠른 예정 시각 (직전 회차 오픈 + 간격 누적, 실제 = 그 뒤 첫 GetEvents → 같거나 늦음)
+message UpcomingEvent {
+  int32 round_no = 1;
+  string event_label = 2;
+  int64 opens_at_unix_ms = 3;
 }
 
 message PlayerEvent {
