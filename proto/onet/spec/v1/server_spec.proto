@@ -177,4 +177,5 @@ message EffectDelays {
   int64 eraser_ms = 18;
   int64 hook_ms = 19;
   int64 ink_ms = 20;
+  int64 bonus_box_dropped_ms = 21;  // 판 시작 보너스 상자 등장 (첫 턴 정지, 0 = 연출 없음)
 }

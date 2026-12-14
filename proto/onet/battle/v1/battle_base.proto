@@ -24,13 +24,18 @@ service BattleService {
 // 도메인 payload (RoomJoined, BlockMatched 등) 는 battle.proto.
 // ============================================================
 
-// 모든 ServerMessage 공통 메타.
+// 모든 ServerMessage 공통 메타. 값 = 이 메시지 송신 시점 서버 상태 → 클라는 메시지마다 덮어씀 (메시지 종류 무관).
 // server_time_ms: 메시지 발행 시점. 클라는 (local_now - server_time_ms) 를 drift 로 캐싱.
+// 턴 타이머: 남은 시간 = turn_end_at_unix_ms - max(서버 now, turn_paused_until_unix_ms) (서버 now = local_now - drift).
+//   연출 (아이템 · 턴 규칙 능력 개시 등) 동안 정지 = 서버가 마감을 정지 시간만큼 연장 + 정지 끝 시각 송신 → 남은 시간 고정 후 재개.
+//   불변식: turn_paused_until_unix_ms <= turn_end_at_unix_ms, turn_end_at_unix_ms = 0 이면 turn_paused_until_unix_ms = 0.
 // 연출 시퀀스는 header 가 아닌 각 이벤트 message 의 `repeated Effect effects` 필드에 실림.
 // 예: BlockMatched.effects, BoardShuffled.effects, NextTurn.effects, ItemUsed.effects.
 // Effect message 정의는 battle_types.proto 참조.
 message ResponseHeader {
   int64 server_time_ms = 1;
+  int64 turn_end_at_unix_ms = 2;        // 현재 턴 마감 (서버 타임아웃 판정 시각, unix ms). 0 = 진행 중 턴 없음 (게임 전 · 턴 전환 중 · 종료) → 카운트다운 정지
+  int64 turn_paused_until_unix_ms = 3;  // 이 시각까지 턴 타이머 정지 + 입력 잠금 (연출 끝, unix ms). 0 · 지난 시각 = 정지 아님
 }
 
 // 클라이언트 → 서버

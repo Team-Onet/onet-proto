@@ -17,7 +17,7 @@ service InventoryService {
   // 보유 자산 (재화 · 아이템 · 캐릭터) + 장착
   rpc GetInventory(GetInventoryRequest) returns (GetInventoryResponse);
 
-  // 입장 아이템 장착 (전체 교체). 최대 ClientSpec.max_loadout 종 · 중복 X · 보유 ≥ 1 (아니면 ITEM_NOT_OWNED)
+  // 입장 아이템 장착 (전체 교체). 최대 ClientSpec.max_loadout 종 · 중복 X · 보유 무관 (보유 0 = 선호 저장, 매칭 티켓에서 제외)
   rpc SetLoadout(SetLoadoutRequest) returns (SetLoadoutResponse);
 
   // 매칭 티켓 발급 (MatchRequest.match_ticket, 60초). 장착 중 보유 ≥ 1 아이템만 배틀로 가져감, 0개 = ENTRY_ITEM_REQUIRED (봇전 = 스펙 설정)
