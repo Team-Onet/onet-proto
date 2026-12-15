@@ -39,8 +39,7 @@ enum EventRewardStatus {
   EVENT_REWARD_STATUS_LOCKED = 1;             // 미달성 (assets = 확정 자산, random = 추첨 예정)
   EVENT_REWARD_STATUS_CLAIMABLE = 2;          // 달성 · 수령 대기 (ClaimEventReward)
   EVENT_REWARD_STATUS_GRANTED = 3;            // 지급 완료
-  EVENT_REWARD_STATUS_GRANTED_ON_SETTLE = 4;  // 미수령 → 정산 시 강제 지급 (settled_events)
-  EVENT_REWARD_STATUS_FORFEITED = 5;          // 보관 기간 경과 소멸 (settled_events)
+  EVENT_REWARD_STATUS_GRANTED_ON_SETTLE = 4;  // 미수령 → 정산 시 강제 지급 (settled_events, 기한 없음)
 }
 
 // 이벤트 식별 (회차까지 포함 → 지난 회차 요청 = EVENT_CLOSED)
@@ -55,7 +54,7 @@ message GetEventsRequest {}
 
 message GetEventsResponse {
   repeated EventSchedule schedules = 1;     // 진행 중 일정 (노출 순서)
-  repeated PlayerEvent settled_events = 2;  // 이번 호출에서 정산된 이벤트 (강제 지급 · 소멸 알림 1회). 비어 있지 않음 = GetInventory 재조회
+  repeated PlayerEvent settled_events = 2;  // 이번 호출에서 정산된 이벤트 (미수령 강제 지급 · 결과 알림 1회). 비어 있지 않음 = GetInventory 재조회
 }
 
 message EventSchedule {
@@ -63,6 +62,7 @@ message EventSchedule {
   int64 next_opens_at_unix_ms = 2;  // 현재 회차 전부 정산 후 다음 회차 대기 = 오픈 예정 시각 (그 시각 이후 GetEvents), 그 외 0
   repeated PlayerEvent events = 3;  // 현재 회차 이벤트 (순번 순). 대기 중 = 빈 값
   repeated UpcomingEvent upcoming = 4;  // 이후 회차 이벤트 (회차 · 순번 순, 마지막 회차까지 = 반복 X, 일정 종료 전 열리는 회차만)
+  string tab_key = 5;  // 탭 이름 번역 키 (클라 번역 파일 키, 예 event.tab.daily). 일정 1개 = 탭 1개 (schedules 순서 = 탭 순서), 모르는 키 · 빈 값 = 클라 기본 문구
 }
 
 // 진행 예정 이벤트 (표시 전용). 오픈 = 가장 빠른 예정 시각 (직전 회차 오픈 + 간격 누적, 실제 = 그 뒤 첫 GetEvents → 같거나 늦음)
@@ -79,7 +79,7 @@ message PlayerEvent {
   int64 closes_at_unix_ms = 4;      // 마감 (이후 시작한 판 = 반영 X)
   int64 settles_at_unix_ms = 5;     // 유예 끝 = 정산 시각
   int32 action_seq = 6;             // 처리된 선택 수. 다음 ActEvent = + 1
-  int32 chances = 7;                // 남은 선택 기회. 일정 종료 (긴급 중지) 로 닫힘 = 0
+  int32 chances = 7;                // 해야 할 선택 수 (알림 점, 특급배송 변경 = PickStreakView.can_change). 일정 종료 (긴급 중지) 로 닫힘 = 0
   int32 played_count = 8;           // 반영된 판 수
   repeated EventReward rewards = 9; // 보상 키 전부 (설정 순서)
   oneof view {                      // 타입별 진행 (숨김 값 제외 + 마지막 선택 결과)
@@ -114,12 +114,8 @@ message MilestoneView {
 
 message MilestoneStep {
   string step_key = 1;
-  repeated MilestoneCondition conditions = 2;
-}
-
-message MilestoneCondition {
-  int32 current = 1;
-  int32 target = 2;
+  int32 current = 2;  // 지표 현재값 (달성 단계 = target 고정)
+  int32 target = 3;
 }
 
 // 골라서 연승 (아이템 특급배송). 보상 키 = item
@@ -128,7 +124,7 @@ message PickStreakView {
   int32 picked_item_id = 2;             // 0 = 미선택
   int32 streak = 3;
   int32 streak_target = 4;
-  bool can_change = 5;                  // 선택 변경 가능 (연승 < 설정값)
+  bool can_change = 5;                  // 선택 · 변경 가능 (연승 변경 상한 전). chances = 첫 선택 전만 1 (알림 점)
 }
 
 // 무늬 맞추기 (동일한 무늬 3개 찾기). 보상 키 = 무늬 키
@@ -239,9 +235,9 @@ message ActEventRequest {
   }
 }
 
+// 선택 = 지급 X (달성 = 수령 대기 → ClaimEventReward)
 message ActEventResponse {
   PlayerEvent event = 1;
-  repeated onet.common.v1.AssetAmount assets = 2;  // 이 이벤트 지급 완료 자산의 현재 보유량 (인벤토리 덮어쓰기)
 }
 
 message ClaimEventRewardRequest {
