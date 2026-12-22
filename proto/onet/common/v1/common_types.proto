@@ -7,6 +7,8 @@ option java_multiple_files = true;
 option java_outer_classname = "CommonTypesProto";
 option java_package = "com.onet.common.v1";
 
+import "google/protobuf/descriptor.proto";
+
 enum MatchMode {
   MATCH_MODE_UNSPECIFIED = 0;
   MATCH_MODE_FRIENDLY = 1;   // 친선전 (비랭크)
@@ -25,7 +27,7 @@ enum MatchOutcome {
 }
 
 // 능력 = 보드 효과 1개. 발동원 (특수블록 · 보너스 상자 · 아이템 · 캐치업) 무관 공용.
-// 아이템 스펙 = item_id → ability (같은 능력의 수치 변형은 item_id 로 구분). activation = 능력별 고정 (스펙 · DB 값 아님)
+// 아이템 스펙 = item_id → ability (같은 능력의 수치 변형은 item_id 로 구분). 사용 방식 = 능력 메시지 옵션 item_activation (스펙 · DB 값 아님)
 enum AbilityType {
   ABILITY_TYPE_UNSPECIFIED = 0;  // 능력 없음 (BlockData: 일반 블록 · 숨김 특수블록 공용)
   ABILITY_TYPE_BONUS = 1;        // 보너스 점수
@@ -48,6 +50,12 @@ enum ItemActivation {
   ITEM_ACTIVATION_SELECT_BLOCK_SINGLE = 1;  // 블록 1칸 터치 (targets 1개)
   ITEM_ACTIVATION_SELECT_BLOCK_PAIR = 2;    // 블록 2칸 터치 (targets 2개)
   ITEM_ACTIVATION_AUTO_ACTIVE = 3;          // 즉시 발동 (targets 비움)
+}
+
+// 아이템 능력 메시지 (spec ItemSpec oneof ability) 의 사용 방식 = 서버 · 클라 공용 원본 (descriptor 에서 읽음).
+// 능력 구현 계약 → 기존 능력 값 변경 금지 (구버전 앱이 옛 방식으로 보냄), 바꾸려면 새 능력
+extend google.protobuf.MessageOptions {
+  ItemActivation item_activation = 50001;
 }
 
 // 로그인 공급자 (로비 로그인 · 연동)

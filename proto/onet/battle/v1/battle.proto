@@ -37,7 +37,7 @@ message SelectBlockRequest {
 // 성공 = ItemUsed (방 전원). 거절 = StreamError (NOT_YOUR_TURN / ITEM_UNAVAILABLE / INVALID_BLOCK_POS), 상태 변경 없음.
 message UseItemRequest {
   int32 item_id = 1;              // 카탈로그 아이템 id. 보유 / 사용 여부 = PlayerInfo.items
-  repeated BlockPos targets = 2;  // 터치한 블록 칸. 개수 = 아이템 사용 방식 (ItemActivation: SINGLE 1 / PAIR 2 / AUTO_ACTIVE 0)
+  repeated BlockPos targets = 2;  // 터치한 블록 칸. 개수 = 아이템 사용 방식 (능력 메시지 옵션 item_activation: SINGLE 1 / PAIR 2 / AUTO_ACTIVE 0)
 }
 
 // 보드 전체 상태 동기화 요청.

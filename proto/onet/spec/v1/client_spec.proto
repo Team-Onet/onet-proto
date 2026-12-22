@@ -7,6 +7,8 @@ option java_multiple_files = true;
 option java_outer_classname = "ClientSpecProto";
 option java_package = "com.onet.spec.v1";
 
+import "onet/common/v1/common_types.proto";
+
 // 클라 · 서버 공용 스펙 묶음 (client.pb, CDN 공개). 클라 표시 · 사전 검증에 필요한 값만.
 // 원본 = backend spec/source/*.json (proto JSON), 버전 단위 배포 (docs/spec-data-architecture.md)
 message ClientSpec {
@@ -57,6 +59,7 @@ message ItemSpec {
   int32 id = 1;
   string item_label = 2;  // snake_case 운영 식별자 = 클라 리소스 키 (아이콘 · 이름 · 설명 i18n). 한 번 정하면 변경 X
   bool deprecated = 3;    // 신규 판매 중지 (id 는 삭제하지 않음, 보유분은 계속 사용 · 표시). 클라 = 상점에서 숨김
+  // 능력 메시지마다 사용 방식 옵션 (onet.common.v1.item_activation) 필수
   oneof ability {
     TrapItem trap = 10;
     ShuffleItem shuffle = 11;
@@ -68,20 +71,34 @@ message ItemSpec {
   }
 }
 
-message TrapItem {}
-message ShuffleItem {}
-message SnakeItem {}
-message EraserItem {}
+message TrapItem {
+  option (onet.common.v1.item_activation) = ITEM_ACTIVATION_SELECT_BLOCK_SINGLE;
+}
+message ShuffleItem {
+  option (onet.common.v1.item_activation) = ITEM_ACTIVATION_AUTO_ACTIVE;
+}
+message SnakeItem {
+  option (onet.common.v1.item_activation) = ITEM_ACTIVATION_SELECT_BLOCK_PAIR;
+}
+message EraserItem {
+  option (onet.common.v1.item_activation) = ITEM_ACTIVATION_SELECT_BLOCK_PAIR;
+}
 
 message HookItem {
+  option (onet.common.v1.item_activation) = ITEM_ACTIVATION_AUTO_ACTIVE;
+
   int32 steal_count = 1;  // 강탈 칸 수 (= 사용 가능 최소 상대 점령 칸 수)
 }
 
 message HintItem {
+  option (onet.common.v1.item_activation) = ITEM_ACTIVATION_AUTO_ACTIVE;
+
   int32 turns = 1;  // 안내 턴 수 (본인 턴 기준, 사용한 턴 포함)
 }
 
 message InkItem {
+  option (onet.common.v1.item_activation) = ITEM_ACTIVATION_AUTO_ACTIVE;
+
   int32 size = 1;   // 영역 한 변 칸 수 (보드에 안 들어가면 축소)
   int32 count = 2;  // 영역 수
   int32 turns = 3;  // 유지 턴 수 (상대 턴 기준, 사용한 턴 미포함)
