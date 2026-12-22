@@ -14,7 +14,7 @@ option java_package = "com.onet.lobby.v1";
 // ──────────────────────────────────────────────
 
 service InventoryService {
-  // 보유 자산 (재화 · 아이템 · 캐릭터) + 장착
+  // 보유 자산 (재화 · 아이템 · 캐릭터) + 장착. 자주 바뀜 (판 · 구매) → 서버 캐시 X, 매번 원본. 로비 진입 · 판 복귀 = LobbyService.GetPlayerData 와 동시 호출
   rpc GetInventory(GetInventoryRequest) returns (GetInventoryResponse);
 
   // 입장 아이템 장착 (전체 교체). 최대 ClientSpec.max_loadout 종 · 중복 X · 보유 무관 (보유 0 = 선호 저장, 매칭 티켓에서 제외)

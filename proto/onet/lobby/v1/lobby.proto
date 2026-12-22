@@ -4,6 +4,7 @@ package onet.lobby.v1;
 
 import "onet/battle/v1/battle_types.proto";
 import "onet/common/v1/common_types.proto";
+import "onet/common/v1/error.proto";
 import "onet/lobby/v1/lobby_public.proto";
 
 option csharp_namespace = "Onet.Lobby.V1";
@@ -36,6 +37,9 @@ service LobbyService {
 
   // 내 전적 (최근순, 커서 페이징). 기록 모드 = 서버 스펙 (현재 SOLO · TEAM), 보관 1년
   rpc GetMatchHistory(GetMatchHistoryRequest) returns (GetMatchHistoryResponse);
+
+  // 내 계정 상태 (프로필 · 온보딩 · 제재 등, 드물게 바뀜). 로비 진입 · 판 복귀 · 앱 복귀 = InventoryService.GetInventory 와 동시 호출. 서버 캐시 = 내 변경 즉시 반영
+  rpc GetPlayerData(GetPlayerDataRequest) returns (GetPlayerDataResponse);
 }
 
 // 연동된 로그인 수단 1개
@@ -147,4 +151,23 @@ message MatchHistoryPlayer {
   int32 bonus_score = 9;
   int32 total_score = 10;
   repeated onet.battle.v1.ItemSlot items = 11;  // 들고 간 아이템 (입장 순서) + 사용 여부
+}
+
+// ──────────────────────────────────────────────
+// GetPlayerData
+// ──────────────────────────────────────────────
+
+message GetPlayerDataRequest {}
+
+message GetPlayerDataResponse {
+  string player_id = 1;
+  string player_code = 2;
+  string nickname = 3;
+  bool needs_nickname = 4;                                     // 닉네임 미설정 (임시 닉네임 상태)
+  repeated int32 starter_character_ids = 5;                    // 초기 캐릭터 선택 후보. 비어 있음 = 선택 완료
+  int64 nickname_changeable_at_unix_ms = 6;                    // 닉네임 변경 가능 시각 (쿨다운). 0 = 지금 가능
+  int64 withdrawal_scheduled_at_unix_ms = 7;                   // 탈퇴 유예 중이면 완료 예정 시각, 아니면 0
+  repeated onet.common.v1.RestrictionDetail restrictions = 8;  // 활성 제재 (종류별 버튼 잠금 · 안내)
+  int64 server_time_unix_ms = 9;                               // 응답 시각 (클라 시계 보정)
+  string spec_version = 10;                                    // 활성 client 묶음 버전. 보유 버전과 다르면 GetClientManifest
 }
