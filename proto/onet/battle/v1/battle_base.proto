@@ -47,6 +47,7 @@ message ClientMessage {
     BoardSyncRequest board_sync = 4;
     GiveUpRequest give_up = 5;
     StartGameReadyRequest start_game_ready = 6;
+    DeselectBlockRequest deselect_block = 7;
   }
 }
 
